@@ -3,6 +3,8 @@ const audio=new AudioContext();
 const audioelement=document.querySelector('audio');
 const track=audio.createMediaElementSource(audioelement);
 track.connect(audio.destination);
+
+
 //timer variables
 let time;
 const timer = document.querySelector(".time");
@@ -16,6 +18,10 @@ const text = `Timer is over`;
 function startCountDown() {
   clearInterval(time);
   timer.style.fontSize = "15vh";
+
+  if (audio.state === 'suspended') { 
+      audio.resume(); 
+  }
 
   Notification.requestPermission().then((result) => {
     if (result == "granted") {
@@ -41,7 +47,10 @@ function startCountDown() {
               body: text,
               icon: img,
             });
-            audioelement.play()
+            audioelement.play().catch(error => {
+    // This console error will tell you definitively if it's the Autoplay Policy
+    console.error("The browser prevented audio playback:", error); 
+});
             setTimeout(() => {
               notification.close();
             }, 5000);
